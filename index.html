@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>HIV & Syphilis 101 – PDSA Learning</title>
+  <!-- PDF libraries -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+    :root { --primary-blue: #2a6ebb; --primary-teal: #2bb5b5; --primary-green: #2bb57c; --primary-red: #e74c3c; --primary-purple: #9b59b6; --light-bg: #f8fafc; --card-bg: #ffffff; --text-dark: #2c3e50; --text-light: #5d6d7e; --shadow: 0 8px 20px rgba(0,0,0,0.08); --radius: 16px; }
+    body { background: linear-gradient(135deg, #e3f2fd, #f3e5f5); padding: 20px; min-height: 100vh; display: flex; justify-content: center; }
+    .container { max-width: 1200px; width: 100%; }
+    .header { background: linear-gradient(to right, var(--primary-blue), var(--primary-teal)); color: white; border-radius: var(--radius); padding: 25px 20px; text-align: center; margin-bottom: 30px; box-shadow: var(--shadow); }
+    .header h1 { font-size: 2rem; }
+    .btn { padding: 12px 24px; border: none; border-radius: 40px; font-weight: bold; cursor: pointer; transition: 0.2s; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.1); }
+    .btn-primary { background: var(--primary-blue); color: white; }
+    .btn-primary:hover { background: #1e5a9e; transform: translateY(-2px); }
+    .btn-secondary { background: var(--primary-green); color: white; }
+    .btn-secondary:hover { background: #239b6b; }
+    .btn-back { background: var(--text-light); color: white; }
+    .track-buttons { display: flex; gap: 20px; justify-content: center; margin-bottom: 30px; flex-wrap: wrap; }
+    .track-btn { font-size: 1.3rem; padding: 16px 28px; min-width: 200px; }
+    .progress-section { background: var(--card-bg); border-radius: var(--radius); padding: 20px; margin-bottom: 25px; box-shadow: var(--shadow); }
+    .progress-bar-container { background: #e0e6ef; border-radius: 20px; height: 20px; margin: 15px 0; overflow: hidden; }
+    .progress-bar { background: linear-gradient(to right, var(--primary-green), var(--primary-teal)); width: 0%; height: 100%; border-radius: 20px; transition: width 0.5s; }
+    .modules-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; margin-top: 20px; }
+    .module-card { background: var(--card-bg); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); cursor: pointer; border: 2px solid transparent; transition: 0.2s; }
+    .module-card.completed { border-color: var(--primary-green); background: #f0fff4; }
+    .module-card.locked { opacity: 0.6; cursor: not-allowed; }
+    .module-status { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 0.8rem; margin-top: 12px; }
+    .status-completed { background: #d5f4e6; color: var(--primary-green); }
+    .status-pending { background: #ffeaa7; color: #e17055; }
+    .status-locked { background: #e2e8f0; color: #64748b; }
+    .quiz-container, .module-content, .result-container, .report-container { background: var(--card-bg); border-radius: var(--radius); padding: 30px; box-shadow: var(--shadow); margin-bottom: 25px; }
+    .quiz-option { background: #f1f5f9; border-radius: 40px; padding: 12px 20px; margin: 10px 0; cursor: pointer; border: 2px solid transparent; transition: 0.1s; font-weight: 500; }
+    .quiz-option.selected { background: #d9efff; border-color: var(--primary-blue); }
+    .quiz-option.correct { background: #d5f4e6; border-color: var(--primary-green); }
+    .quiz-option.incorrect { background: #ffe0e0; border-color: var(--primary-red); }
+    .quiz-feedback { background: #f8f9fa; border-left: 5px solid var(--primary-teal); padding: 15px; margin-top: 20px; display: none; border-radius: 12px; }
+    .simple-note { background: #eef2ff; border-left: 5px solid var(--primary-blue); padding: 15px; margin: 20px 0; border-radius: 12px; }
+    .flip-card { background: #f1f5f9; border-radius: var(--radius); padding: 15px; margin: 15px 0; cursor: pointer; transition: 0.2s; }
+    .flip-card .answer { display: none; margin-top: 12px; padding-top: 12px; border-top: 2px dashed #cbd5e1; }
+    .flip-card.active .answer { display: block; }
+    .drag-drop-container { display: flex; gap: 20px; margin: 20px 0; flex-wrap: wrap; }
+    .drag-column { flex: 1; background: #f8fafc; border-radius: 20px; padding: 15px; border: 2px dashed #cbd5e1; min-height: 250px; }
+    .drag-item { background: white; padding: 12px; margin: 8px 0; border-radius: 40px; cursor: grab; box-shadow: 0 1px 3px rgba(0,0,0,0.1); display: flex; align-items: center; gap: 12px; }
+    .correct-drop { border-color: var(--primary-green); background: #e6f7ec; }
+    .incorrect-drop { border-color: var(--primary-red); background: #ffe6e6; }
+    .comparison-table { width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 0.9rem; }
+    .comparison-table th, .comparison-table td { border: 1px solid #ddd; padding: 10px; text-align: left; vertical-align: top; }
+    .comparison-table th { background: var(--primary-blue); color: white; }
+    .footer { text-align: center; margin-top: 40px; padding: 20px; color: var(--text-light); border-top: 1px solid #ddd; font-size: 0.85rem; }
+    .hidden { display: none !important; }
+    .certificate-preview { background: white; border: 20px solid var(--primary-blue); padding: 30px; text-align: center; margin-top: 20px; }
+    @media (max-width: 700px) { .drag-drop-container { flex-direction: column; } .btn { padding: 10px 16px; } }
+    .form-group { margin-bottom: 15px; }
+    .form-group input { width: 100%; padding: 10px; border-radius: 12px; border: 1px solid #ccc; }
+    .report-actions { margin-top: 30px; display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+<div class="container" id="app"></div>
+
+<script>
+  // ======================== SIMPLE GRADE‑5 LEARNING CONTENT ========================
+  const learningContent = {
+    hiv: [
+      { title: "HIV 1: What is HIV?", content: `<div><h3>🧬 What is HIV?</h3><p>HIV is a tiny germ (virus). It attacks your body’s defense system — the “soldiers” that fight sickness.</p><div class="simple-note">💡 You cannot tell if someone has HIV just by looking. Only a test can tell.</div><h3>🔹 HIV and AIDS are different</h3><ul><li>HIV is the germ.</li><li>AIDS is when HIV gets very bad and the body becomes very weak.</li><li>With treatment, most people with HIV never get AIDS.</li></ul><h3>💊 Treatment helps</h3><ul><li>Medicine lowers the virus in your body.</li><li>When the virus is very low (undetectable), you stay healthy and cannot pass HIV to a sex partner.</li></ul><div class="flip-card"><div class="question">❓ Can HIV be cured? <span style="float:right;">👇</span></div><div class="answer">No cure yet, but medicine controls it very well.</div></div><div class="flip-card"><div class="question">❓ Can a person with HIV look healthy?</div><div class="answer">Yes. Many look healthy. Testing is the only way to know.</div></div></div>`, quiz: [
+        { q: "What is HIV?", opts: ["A bacteria", "A virus (germ)", "A worm", "A cold"], correct: 1, exp: "HIV is a virus that attacks your body’s defense system." },
+        { q: "What does HIV attack?", opts: ["Your bones", "Your defense system", "Your hair", "Your stomach"], correct: 1, exp: "HIV attacks the body's defense system." },
+        { q: "What is AIDS?", opts: ["A common cold", "The advanced stage of HIV", "A skin rash", "A medicine"], correct: 1, exp: "AIDS is the late stage when HIV has made the body very weak." },
+        { q: "What does HIV medicine do?", opts: ["Makes the virus very low", "Cures HIV completely", "Changes your blood type", "Makes you taller"], correct: 0, exp: "Medicine lowers the virus so you stay healthy." },
+        { q: "Can you know someone has HIV just by looking?", opts: ["Yes", "No"], correct: 1, exp: "No. Many people with HIV look healthy. You need a test." }
+      ] },
+      { title: "HIV 2: How HIV Spreads", content: `<div><h3>🩸 How does HIV pass on?</h3><p>HIV can pass from one person to another through certain body fluids:</p><ul><li>Blood</li><li>Semen (fluid from a man during sex)</li><li>Vaginal fluid</li><li>Rectal fluid (fluid from the bottom)</li><li>Breast milk</li></ul><div class="simple-note">✅ HIV does NOT spread by hugging, sharing food, or mosquito bites.</div><h3>✅ Common ways HIV spreads</h3><ul><li>Sex without a condom</li><li>Sharing needles or syringes</li><li>From mother to baby during pregnancy, birth, or breastfeeding (if the mother is not treated)</li></ul><h3>🤰 Mother to baby</h3><p>If a pregnant mother takes HIV medicine, the chance of passing HIV to the baby is very low.</p><div class="drag-drop-container"><div class="drag-column" id="canColumn"><h4>✅ Can Pass HIV</h4></div><div class="drag-column" id="cannotColumn"><h4>❌ Cannot Pass HIV</h4></div></div><p style="margin-top:10px;">👉 Drag each item to the correct side.</p></div>`, quiz: [
+        { q: "Which body fluid can pass HIV?", opts: ["Sweat", "Semen", "Tears", "Saliva"], correct: 1, exp: "Semen can carry HIV. Sweat, tears, saliva do not." },
+        { q: "Which of these can pass HIV?", opts: ["Sharing a spoon", "Sharing a needle", "Hugging", "Using same toilet"], correct: 1, exp: "Sharing needles can pass HIV because blood may get into the needle." },
+        { q: "Can hugging pass HIV?", opts: ["Yes", "No"], correct: 1, exp: "No. Hugging does not pass HIV." },
+        { q: "What does 'rectal fluid' mean?", opts: ["Urine", "Fluid from the bottom", "Sweat", "Tears"], correct: 1, exp: "Rectal fluid is inside the bottom area." },
+        { q: "When can a mother pass HIV to her baby?", opts: ["If she takes treatment", "If she is not treated", "Never", "Only by kissing"], correct: 1, exp: "Without treatment, HIV can pass during pregnancy, birth, or breastfeeding." }
+      ] },
+      { title: "HIV 3: How to Protect Yourself", content: `<div><h3>🛡️ Ways to protect yourself</h3><ul><li>Use condoms every time you have sex.</li><li>Get tested for HIV and other STIs.</li><li>If you have HIV, take your medicine every day.</li><li>If you are HIV negative and at risk, ask about PrEP (pills that prevent HIV).</li><li>If you think you were exposed to HIV, go to a clinic quickly for PEP (emergency pills).</li></ul><div class="simple-note">⏰ PEP must be started within 3 days (72 hours) to work best.</div><div class="flip-card"><div class="question">❓ Do condoms help?</div><div class="answer">Yes. When used correctly, condoms greatly lower the risk.</div></div><div class="flip-card"><div class="question">❓ Does testing help?</div><div class="answer">Yes. Testing helps you know your status and get help early.</div></div></div>`, quiz: [
+        { q: "What is a simple way to protect yourself from HIV during sex?", opts: ["Drink bush tea", "Use condoms", "Take sleeping tablets", "Wash with bleach"], correct: 1, exp: "Condoms lower the chance of HIV passing." },
+        { q: "What is PrEP?", opts: ["A flu vaccine", "A prevention pill for HIV", "A painkiller", "A cough syrup"], correct: 1, exp: "PrEP is a pill for HIV‑negative people to prevent HIV." },
+        { q: "When should PEP be started after possible exposure?", opts: ["Within 3 days (72 hours)", "Within 1 week", "Within 1 month", "Only after feeling sick"], correct: 0, exp: "PEP works best when started within 72 hours." },
+        { q: "Is testing for HIV important?", opts: ["Yes", "No"], correct: 0, exp: "Yes. Testing helps you know your status and protect yourself." },
+        { q: "If a person with HIV takes treatment well, the virus can become...", opts: ["Very low (undetectable)", "Higher", "Louder", "Visible on skin"], correct: 0, exp: "Treatment can make the virus very low (undetectable)." }
+      ] },
+      { title: "HIV 4: Treatment (Medicine)", content: `<div><h3>💊 HIV treatment (ART)</h3><p>People with HIV take medicine every day. This medicine is called ART.</p><ul><li>It lowers the virus in the body.</li><li>It helps you stay strong and healthy.</li><li>When the virus is very low, you cannot pass HIV to sex partners.</li></ul><h3>✅ Taking medicine correctly</h3><ul><li>Take it every day at the same time.</li><li>If side effects bother you, tell your nurse or doctor.</li><li>Keep your clinic appointments.</li></ul><div class="simple-note">💪 With good treatment, people with HIV live long, healthy lives.</div></div>`, quiz: [
+        { q: "How often should HIV medicine be taken?", opts: ["Once a year", "Only when feeling sick", "Every day", "Only on weekends"], correct: 2, exp: "HIV treatment must be taken every day." },
+        { q: "What is the main goal of HIV treatment?", opts: ["To make the virus very low", "To change the color of blood", "To move the virus to the legs", "To turn HIV into sugar"], correct: 0, exp: "Treatment lowers the virus to protect your health." },
+        { q: "If side effects bother you, you should...", opts: ["Stop treatment", "Tell the clinic", "Ignore them", "Take less medicine"], correct: 1, exp: "The clinic can help you manage side effects." },
+        { q: "When HIV is undetectable (very low), it helps to...", opts: ["Stop passing HIV to sex partners", "Make you hungry", "Make you forget things", "Cause more sickness"], correct: 0, exp: "Undetectable = cannot pass HIV to partners." },
+        { q: "A good habit for HIV treatment is...", opts: ["Skip doses to rest", "Take medicine at the same time each day", "Share pills with friends", "Stop when you feel better"], correct: 1, exp: "Taking it at the same time helps you remember." }
+      ] }
+    ],
+    syphilis: [
+      { title: "Syphilis 1: What is Syphilis?", content: `<div><h3>🦠 What is syphilis?</h3><p>Syphilis is a sexually transmitted infection (STI). It is caused by a bacteria (a type of germ). The good news: <strong>syphilis can be cured</strong> with medicine from the clinic.</p><div class="simple-note">⚠️ If not treated, syphilis can cause serious damage to the brain, heart, and other organs.</div><h3>🤰 Syphilis and pregnancy</h3><p>Syphilis can pass from a pregnant mother to her baby. That is why all pregnant women should be tested early.</p><div class="flip-card"><div class="question">❓ Can syphilis be cured?</div><div class="answer">Yes, with the right antibiotics from a clinic.</div></div></div>`, quiz: [
+        { q: "What is syphilis?", opts: ["A cold", "An STI", "A foot fungus", "A headache"], correct: 1, exp: "Syphilis is an STI (sexually transmitted infection)." },
+        { q: "What causes syphilis?", opts: ["A bacteria (germ)", "A mosquito", "Salt", "A broken bone"], correct: 0, exp: "Syphilis is caused by a bacteria." },
+        { q: "Can syphilis be cured?", opts: ["No", "Yes, with the right medicine", "Only with surgery", "Only with vitamins"], correct: 1, exp: "Yes. The clinic can cure syphilis with antibiotics." },
+        { q: "Can syphilis pass from a pregnant mother to her baby?", opts: ["Yes", "No"], correct: 0, exp: "Yes, if not treated." },
+        { q: "If syphilis is not treated, can it cause big problems later?", opts: ["Yes", "No"], correct: 0, exp: "Yes. It can damage the brain, heart, and other parts." }
+      ] },
+      { title: "Syphilis 2: Signs and Stages", content: `<div><h3>📌 Signs of syphilis (stages)</h3><p>Some people see signs, some see none. That is why testing is important.</p><ul><li><strong>First stage:</strong> A painless sore (chancre) where the germ entered (private parts, mouth, or bottom). The sore goes away but the germ stays inside.</li><li><strong>Second stage:</strong> Skin rash (often on palms and soles), fever, swollen glands.</li><li><strong>Latent stage:</strong> No signs, but the germ is still there.</li><li><strong>Late stage:</strong> Years later, it can damage the brain, nerves, heart, and eyes.</li></ul><div class="simple-note">🏥 Don't wait. Test and treat early to avoid late stage problems.</div></div>`, quiz: [
+        { q: "A syphilis sore can be...", opts: ["Always painful", "Painless (does not hurt)", "Only on the foot", "Always itchy"], correct: 1, exp: "Syphilis sores are often painless." },
+        { q: "In the second stage, a person may get...", opts: ["A rash", "A broken arm", "Only a toothache", "A new haircut"], correct: 0, exp: "A rash is common in the second stage." },
+        { q: "If the sore goes away, is the person cured?", opts: ["Yes", "No"], correct: 1, exp: "No. The germ stays inside. You still need treatment." },
+        { q: "What does the latent (quiet) stage mean?", opts: ["You are cured", "No signs but the germ is still there", "You cannot test", "You cannot treat"], correct: 1, exp: "You may feel fine, but the germ is still there." },
+        { q: "Late stage syphilis can harm the...", opts: ["Brain and heart", "Only fingernails", "Only hair", "Only ears"], correct: 0, exp: "Late stage can damage the brain, nerves, eyes, and heart." }
+      ] },
+      { title: "Syphilis 3: How Syphilis Spreads", content: `<div><h3>🔄 How does syphilis spread?</h3><p>Syphilis passes through direct contact with a syphilis sore during sex.</p><ul><li>Vaginal sex</li><li>Anal sex</li><li>Oral sex</li></ul><p>A pregnant mother can also pass syphilis to her baby.</p><div class="simple-note">❌ Syphilis does NOT spread by hugging, sharing food, or toilet seats.</div><h3>🔗 Syphilis and HIV</h3><p>Syphilis sores can make it easier for HIV to enter the body. That is why testing and treating syphilis is important.</p></div>`, quiz: [
+        { q: "How does syphilis most often spread?", opts: ["By coughing", "By touching a sore during sex", "By sharing a towel", "By sharing a plate"], correct: 1, exp: "Syphilis spreads by direct contact with a sore during sex." },
+        { q: "Can you get syphilis from hugging?", opts: ["Yes", "No"], correct: 1, exp: "No. Hugging does not pass syphilis." },
+        { q: "Can a pregnant mother pass syphilis to her baby?", opts: ["Yes", "No"], correct: 0, exp: "Yes, during pregnancy or birth if not treated." },
+        { q: "Syphilis sores can make it easier for which other infection to spread?", opts: ["HIV", "Flu", "Common cold", "Malaria"], correct: 0, exp: "Sores can make it easier for HIV to enter the body." },
+        { q: "Which of these does NOT pass syphilis?", opts: ["Mosquito bites", "Touching a sore during sex", "Anal sex without a condom", "Oral sex touching a sore"], correct: 0, exp: "Mosquito bites do not pass syphilis." }
+      ] },
+      { title: "Syphilis 4: Treatment and Protection", content: `<div><h3>💉 Treatment for syphilis</h3><p>Syphilis is treated at the clinic with antibiotics (often a shot).</p><ul><li>Do not try to treat yourself.</li><li>Finish all medicine the clinic gives you.</li><li>Come back for follow-up tests to make sure you are cured.</li></ul><h3>🛡️ How to protect yourself</h3><ul><li>Use condoms for sex.</li><li>Get tested often if you are sexually active.</li><li>If you have symptoms, go to the clinic quickly.</li><li>Your sex partner(s) should also be tested and treated to avoid getting infected again.</li></ul><div class="simple-note">👫 Partner treatment stops the infection from coming back.</div></div>`, quiz: [
+        { q: "How is syphilis treated?", opts: ["With clinic antibiotics (often a shot)", "With sugar water", "With a soap bath", "With cough syrup"], correct: 0, exp: "Syphilis is treated with antibiotics from the clinic." },
+        { q: "Why are follow-up tests important after treatment?", opts: ["To make sure you are cured", "To grow muscles", "To change eye color", "To stop hunger"], correct: 0, exp: "Follow‑up tests check that the treatment worked." },
+        { q: "A good way to protect yourself from syphilis is...", opts: ["Have sex without a condom", "Use condoms", "Share needles", "Skip testing"], correct: 1, exp: "Condoms reduce the chance of syphilis spreading." },
+        { q: "Should your sex partner(s) also be treated?", opts: ["Yes", "No"], correct: 0, exp: "Yes. Otherwise they can give the infection back to you." },
+        { q: "Is it safe to treat syphilis by yourself with home remedies?", opts: ["Yes", "No"], correct: 1, exp: "No. Always go to the clinic for proper treatment." }
+      ] }
+    ]
+  };
+
+  // ======================== APP VERSION & RESET ========================
+  const APP_VERSION = 2;
+  let appState = {
+    currentTrack: null,
+    completedModules: { hiv: [false,false,false,false], syphilis: [false,false,false,false] },
+    userName: ''
+  };
+  let pdsaState = { hiv: null, syphilis: null };
+
+  function initTrackData(track) {
+    if (!pdsaState[track]) {
+      pdsaState[track] = {
+        preTest: null,
+        preCompleted: false,
+        moduleQuizAnswers: [[], [], [], []], // one array per module
+        userName: ''
+      };
+    } else {
+      // ensure moduleQuizAnswers has 4 arrays
+      if (!pdsaState[track].moduleQuizAnswers || pdsaState[track].moduleQuizAnswers.length !== 4) {
+        pdsaState[track].moduleQuizAnswers = [[], [], [], []];
+      }
+    }
+  }
+
+  function resetTrackData(track) {
+    pdsaState[track] = {
+      preTest: null,
+      preCompleted: false,
+      moduleQuizAnswers: [[], [], [], []],
+      userName: ''
+    };
+    appState.completedModules[track] = [false, false, false, false];
+    saveState();
+  }
+
+  // Build flat list of all questions for a track, with moduleIndex
+  function buildQuestionBank(track) {
+    let bank = [];
+    learningContent[track].forEach((mod, mi) => {
+      mod.quiz.forEach((q, qi) => {
+        bank.push({
+          qid: `${track}_m${mi}_q${qi}`,
+          text: q.q,
+          options: q.opts,
+          correct: q.correct,
+          explanation: q.exp,
+          moduleIndex: mi
+        });
+      });
+    });
+    return bank;
+  }
+
+  function startAssessment(track, type) {
+    let bank = buildQuestionBank(track);
+    let answers = {};
+    bank.forEach(q => {
+      answers[q.qid] = { firstAttempt: null, firstAttemptAt: null, finalAnswer: null, finalAnswerAt: null };
+    });
+    return {
+      type,
+      questionOrder: bank.map(q => q.qid),
+      answersByQid: answers,
+      startedAt: new Date().toISOString(),
+      submittedAt: null
+    };
+  }
+
+  function recordAnswer(assessment, qid, answerIdx, isFirst = true) {
+    if (!assessment.answersByQid[qid]) return;
+    if (isFirst && assessment.answersByQid[qid].firstAttempt === null) {
+      assessment.answersByQid[qid].firstAttempt = answerIdx;
+      assessment.answersByQid[qid].firstAttemptAt = new Date().toISOString();
+    }
+    assessment.answersByQid[qid].finalAnswer = answerIdx;
+    assessment.answersByQid[qid].finalAnswerAt = new Date().toISOString();
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem('hivSyphilisAppVersion', APP_VERSION);
+      localStorage.setItem('hivSyphilisAppState', JSON.stringify(appState));
+      localStorage.setItem('hivSyphilisPdsaState', JSON.stringify(pdsaState));
+    } catch(e) { console.warn(e); }
+  }
+
+  function loadState() {
+    try {
+      let version = localStorage.getItem('hivSyphilisAppVersion');
+      if (!version || parseInt(version) !== APP_VERSION) {
+        // reset everything
+        localStorage.clear();
+        appState = {
+          currentTrack: null,
+          completedModules: { hiv: [false,false,false,false], syphilis: [false,false,false,false] },
+          userName: ''
+        };
+        pdsaState = { hiv: null, syphilis: null };
+        initTrackData('hiv');
+        initTrackData('syphilis');
+        saveState();
+        return;
+      }
+      let a = localStorage.getItem('hivSyphilisAppState');
+      if (a) Object.assign(appState, JSON.parse(a));
+      let p = localStorage.getItem('hivSyphilisPdsaState');
+      if (p) Object.assign(pdsaState, JSON.parse(p));
+    } catch(e) { console.warn(e); }
+    // ensure both tracks are properly initialized
+    initTrackData('hiv');
+    initTrackData('syphilis');
+  }
+
+  // ======================== UI RENDERING & STATE MACHINE ========================
+  let currentScreen = 'home';
+  let pretestBank = [], pretestAnswers = [], pretestCurrent = 0, pretestAssessment = null;
+  let quizCurrentQuestion = 0, quizUserAnswers = [];
+  let currentModuleIndex = null;
+  let finalReportData = null;
+
+  const appDiv = document.getElementById('app');
+
+  function render() {
+    if (!appDiv) return;
+    try {
+      if (currentScreen === 'home') renderHome();
+      else if (currentScreen === 'pretestWelcome') renderPretestWelcome();
+      else if (currentScreen === 'pretestQuiz') renderPretestQuiz();
+      else if (currentScreen === 'track') renderTrack();
+      else if (currentScreen === 'moduleLesson') renderModuleLesson();
+      else if (currentScreen === 'moduleQuiz') renderModuleQuiz();
+      else if (currentScreen === 'moduleComplete') renderModuleComplete();
+      else if (currentScreen === 'finalReport') renderFinalReport();
+      else if (currentScreen === 'certificate') renderCertificate();
+      else { currentScreen = 'home'; renderHome(); }
+    } catch(err) {
+      console.error(err);
+      appDiv.innerHTML = `<div class="header"><h1>Error</h1></div><div class="quiz-container"><p>Something went wrong. Please refresh.</p><button class="btn btn-primary" onclick="location.reload()">Reload</button></div>`;
+    }
+  }
+
+  // ----- HOME -----
+  function renderHome() {
+    let total = 8, comp = 0;
+    for (let i=0;i<4;i++) { if(appState.completedModules.hiv[i]) comp++; if(appState.completedModules.syphilis[i]) comp++; }
+    let pct = Math.round(comp/total*100);
+    let certDisabled = comp !== total;
+    appDiv.innerHTML = `
+      <div class="header"><h1>🩺 HIV & Syphilis 101</h1><p>PDSA Learning: Pre-test → Learn → Module Quizzes → Final Report</p></div>
+      <div class="track-buttons"><button class="btn btn-primary track-btn" data-track="hiv">🧬 Learn HIV</button><button class="btn btn-secondary track-btn" data-track="syphilis">🦠 Learn Syphilis</button></div>
+      <div class="progress-section"><div class="progress-title">Overall Progress</div><div class="progress-bar-container"><div class="progress-bar" style="width:${pct}%"></div></div><div>${pct}% done</div><button id="certificateBtn" class="btn btn-primary" ${certDisabled ? 'disabled' : ''}>🏆 Get Certificate</button></div>
+      <div class="footer">Concept by: Lucea Health Centre HIV/STI/TB Treatment Team | App developed by: Glenroy Griffiths, QI Champion 📞 876-502-9756</div>
+    `;
+    document.querySelectorAll('.track-btn').forEach(btn => {
+      btn.addEventListener('click', () => selectTrack(btn.dataset.track));
+    });
+    document.getElementById('certificateBtn')?.addEventListener('click', () => { currentScreen = 'certificate'; render(); });
+  }
+
+  function selectTrack(track) {
+    initTrackData(track);
+    appState.currentTrack = track;
+    if (!pdsaState[track].preCompleted) {
+      // Strict gate: pre-test not done → go to pretest welcome
+      currentScreen = 'pretestWelcome';
+      render();
+    } else {
+      currentScreen = 'track';
+      render();
+    }
+  }
+
+  // ----- PRE-TEST WELCOME -----
+  function renderPretestWelcome() {
+    let track = appState.currentTrack;
+    if (!track) { currentScreen = 'home'; render(); return; }
+    appDiv.innerHTML = `
+      <div class="header"><h1>📋 Pre-test: ${track === 'hiv' ? 'HIV' : 'Syphilis'}</h1><button class="btn btn-back" id="backHomeBtn">← Back</button></div>
+      <div class="quiz-container"><h3>Before you start learning, let's see what you already know.</h3><p>This is your baseline for the whole track. Answer each question once.</p>
+      <div class="form-group"><label>Your name (optional)</label><input type="text" id="learnerName" placeholder="e.g., Maria" value="${pdsaState[track].userName || ''}"></div>
+      <button class="btn btn-primary" id="startPretestBtn">Start Pre-test →</button></div>
+    `;
+    document.getElementById('backHomeBtn')?.addEventListener('click', () => { currentScreen = 'home'; render(); });
+    document.getElementById('startPretestBtn')?.addEventListener('click', () => {
+      let name = document.getElementById('learnerName').value.trim();
+      if (name) {
+        pdsaState[track].userName = name;
+        appState.userName = name;
+        saveState();
+      }
+      pretestBank = buildQuestionBank(track);
+      pretestAnswers = new Array(pretestBank.length).fill(null);
+      pretestCurrent = 0;
+      pretestAssessment = startAssessment(track, 'pre');
+      currentScreen = 'pretestQuiz';
+      render();
+    });
+  }
+
+  // ----- PRE-TEST QUIZ (no feedback, first attempt only) -----
+  function renderPretestQuiz() {
+    if (!pretestBank.length) { currentScreen = 'track'; render(); return; }
+    let q = pretestBank[pretestCurrent];
+    let optsHtml = q.options.map((opt, idx) => `<div class="quiz-option" data-idx="${idx}">${opt}</div>`).join('');
+    appDiv.innerHTML = `
+      <div class="header"><h1>Pre-test: ${appState.currentTrack === 'hiv' ? 'HIV' : 'Syphilis'}</h1><button class="btn btn-back" id="cancelPretest">Cancel</button></div>
+      <div class="quiz-container"><div class="quiz-progress">Question ${pretestCurrent+1} of ${pretestBank.length}</div><div class="quiz-question">${q.text}</div><div id="pretestOptions">${optsHtml}</div>
+      <div class="quiz-navigation"><button class="btn btn-primary" id="pretestNext" disabled>Next →</button><button class="btn btn-secondary hidden" id="pretestSubmit">Finish</button></div></div>
+    `;
+    document.getElementById('cancelPretest')?.addEventListener('click', () => { currentScreen = 'home'; render(); });
+    let answered = false;
+    document.querySelectorAll('#pretestOptions .quiz-option').forEach(opt => {
+      opt.addEventListener('click', () => {
+        if (pretestAnswers[pretestCurrent] !== null) return;
+        let idx = parseInt(opt.dataset.idx);
+        pretestAnswers[pretestCurrent] = idx;
+        recordAnswer(pretestAssessment, q.qid, idx, true);
+        document.querySelectorAll('#pretestOptions .quiz-option').forEach(o => o.style.opacity = '0.6');
+        opt.classList.add('selected');
+        answered = true;
+        let isLast = pretestCurrent === pretestBank.length - 1;
+        let nextBtn = document.getElementById('pretestNext');
+        let submitBtn = document.getElementById('pretestSubmit');
+        if (nextBtn) nextBtn.disabled = false;
+        if (isLast) {
+          if (nextBtn) nextBtn.classList.add('hidden');
+          if (submitBtn) submitBtn.classList.remove('hidden');
+        }
+      });
+    });
+    document.getElementById('pretestNext')?.addEventListener('click', () => {
+      if (pretestAnswers[pretestCurrent] !== null) {
+        pretestCurrent++;
+        renderPretestQuiz();
+      }
+    });
+    document.getElementById('pretestSubmit')?.addEventListener('click', () => {
+      if (pretestAnswers[pretestCurrent] !== null) {
+        pretestAssessment.submittedAt = new Date().toISOString();
+        pdsaState[appState.currentTrack].preTest = pretestAssessment;
+        pdsaState[appState.currentTrack].preCompleted = true;
+        saveState();
+        currentScreen = 'track';
+        render();
+      }
+    });
+  }
+
+  // ----- TRACK PAGE (module list) -----
+  function renderTrack() {
+    let track = appState.currentTrack;
+    if (!track) { currentScreen = 'home'; render(); return; }
+    let completedCount = appState.completedModules[track].filter(Boolean).length;
+    let pct = Math.round(completedCount/4*100);
+    let allModulesDone = completedCount === 4;
+    let modulesHtml = '';
+    learningContent[track].forEach((mod, idx) => {
+      let isCompleted = appState.completedModules[track][idx];
+      let isLocked = idx > 0 && !appState.completedModules[track][idx-1];
+      modulesHtml += `<div class="module-card ${isCompleted ? 'completed' : ''} ${isLocked ? 'locked' : ''}" data-module="${idx}"><div class="module-badge">${track==='hiv'?'🧬':'🦠'}</div><h3>${mod.title}</h3><div class="module-status ${isCompleted?'status-completed':(isLocked?'status-locked':'status-pending')}">${isCompleted?'Done':(isLocked?'Locked':'Open')}</div></div>`;
+    });
+    appDiv.innerHTML = `
+      <div class="header"><h1>${track === 'hiv' ? '🧬 Learn HIV' : '🦠 Learn Syphilis'}</h1><button class="btn btn-back" id="backHomeFromTrack">← Home</button></div>
+      <div class="progress-section"><div class="progress-title">Track Progress</div><div class="progress-bar-container"><div class="progress-bar" style="width:${pct}%"></div></div><div>${pct}% done</div>
+      ${allModulesDone ? '<button id="generateReportBtn" class="btn btn-primary">📊 Generate Final Report</button>' : ''}
+      </div>
+      <div class="modules-grid" id="trackModulesGrid">${modulesHtml}</div>
+    `;
+    document.getElementById('backHomeFromTrack')?.addEventListener('click', () => { currentScreen = 'home'; render(); });
+    if (allModulesDone) {
+      document.getElementById('generateReportBtn')?.addEventListener('click', () => {
+        generateFinalReport();
+        currentScreen = 'finalReport';
+        render();
+      });
+    }
+    document.querySelectorAll('#trackModulesGrid .module-card:not(.locked)').forEach(card => {
+      card.addEventListener('click', () => {
+        currentModuleIndex = parseInt(card.dataset.module);
+        currentScreen = 'moduleLesson';
+        render();
+      });
+    });
+  }
+
+  // ----- MODULE LESSON -----
+  function renderModuleLesson() {
+    let track = appState.currentTrack;
+    if (track === null || currentModuleIndex === null) { currentScreen = 'track'; render(); return; }
+    let mod = learningContent[track][currentModuleIndex];
+    appDiv.innerHTML = `
+      <div class="header"><h1>${mod.title}</h1><div><button class="btn btn-back" id="backToTrack">← Modules</button><button class="btn btn-primary" id="startModuleQuiz">Take Quiz →</button></div></div>
+      <div class="module-content">${mod.content}</div>
+    `;
+    document.getElementById('backToTrack')?.addEventListener('click', () => { currentScreen = 'track'; render(); });
+    document.getElementById('startModuleQuiz')?.addEventListener('click', () => {
+      quizCurrentQuestion = 0;
+      quizUserAnswers = [];
+      currentScreen = 'moduleQuiz';
+      render();
+    });
+    document.querySelectorAll('.flip-card').forEach(card => {
+      card.addEventListener('click', () => card.classList.toggle('active'));
+    });
+    if (track === 'hiv' && currentModuleIndex === 1) setupDragDrop();
+  }
+
+  function setupDragDrop() {
+    setTimeout(() => {
+      let canCol = document.getElementById('canColumn'), cannotCol = document.getElementById('cannotColumn');
+      if (!canCol || !cannotCol) return;
+      let items = [
+        {text:"🩸 Sharing needles", correct:"canColumn"},
+        {text:"💑 Sex without condom", correct:"canColumn"},
+        {text:"🤗 Hugging", correct:"cannotColumn"},
+        {text:"🍽️ Sharing food", correct:"cannotColumn"},
+        {text:"🚽 Same toilet", correct:"cannotColumn"},
+        {text:"🦟 Mosquito bite", correct:"cannotColumn"}
+      ];
+      items.sort(() => Math.random() - 0.5);
+      canCol.innerHTML = '<h4>✅ Can Pass HIV</h4>';
+      cannotCol.innerHTML = '<h4>❌ Cannot Pass HIV</h4>';
+      items.forEach(it => {
+        let div = document.createElement('div');
+        div.className = 'drag-item';
+        div.draggable = true;
+        div.innerHTML = it.text;
+        div.setAttribute('data-correct', it.correct);
+        div.addEventListener('dragstart', e => {
+          e.dataTransfer.setData('text/plain', JSON.stringify({text: it.text, correct: it.correct}));
+        });
+        canCol.appendChild(div);
+      });
+      [canCol, cannotCol].forEach(col => {
+        col.addEventListener('dragover', e => e.preventDefault());
+        col.addEventListener('drop', e => {
+          e.preventDefault();
+          let data = JSON.parse(e.dataTransfer.getData('text/plain'));
+          let dragged = [...document.querySelectorAll('.drag-item')].find(d => d.innerHTML === data.text);
+          if (dragged && col.id === data.correct) {
+            col.appendChild(dragged);
+            col.classList.add('correct-drop');
+            setTimeout(() => col.classList.remove('correct-drop'), 500);
+          } else if (dragged && col.id !== data.correct) {
+            col.classList.add('incorrect-drop');
+            setTimeout(() => col.classList.remove('incorrect-drop'), 500);
+          }
+        });
+      });
+    }, 100);
+  }
+
+  // ----- MODULE QUIZ (post-test per module) -----
+  function renderModuleQuiz() {
+    let track = appState.currentTrack;
+    if (track === null || currentModuleIndex === null) { currentScreen = 'track'; render(); return; }
+    let mod = learningContent[track][currentModuleIndex];
+    let totalQuestions = mod.quiz.length;
+    let q = mod.quiz[quizCurrentQuestion];
+    let optsHtml = q.opts.map((opt, idx) => `<div class="quiz-option" data-idx="${idx}">${opt}</div>`).join('');
+    let isLast = (quizCurrentQuestion === totalQuestions - 1);
+    appDiv.innerHTML = `
+      <div class="header"><h1>Quiz: ${mod.title}</h1><button class="btn btn-back" id="exitQuizBtn">← Exit</button></div>
+      <div class="quiz-container"><div class="quiz-progress">Question ${quizCurrentQuestion+1} of ${totalQuestions}</div><div class="quiz-question">${q.q}</div><div id="quizOptions">${optsHtml}</div>
+      <div id="quizFeedback" class="quiz-feedback"></div><div class="quiz-navigation">
+        <button class="btn btn-primary" id="quizNextBtn" ${isLast ? 'style="display:none"' : ''} disabled>Next →</button>
+        <button class="btn btn-secondary" id="quizSubmitBtn" ${!isLast ? 'style="display:none"' : ''} disabled>Finish Quiz</button>
+      </div></div>
+    `;
+    document.getElementById('exitQuizBtn')?.addEventListener('click', () => { currentScreen = 'moduleLesson'; render(); });
+    let selected = false;
+    document.querySelectorAll('#quizOptions .quiz-option').forEach(opt => {
+      opt.addEventListener('click', () => {
+        if (selected) return;
+        let idx = parseInt(opt.dataset.idx);
+        quizUserAnswers[quizCurrentQuestion] = idx;
+        let correct = (idx === q.correct);
+        document.querySelectorAll('#quizOptions .quiz-option').forEach(o => o.classList.remove('selected','correct','incorrect'));
+        opt.classList.add('selected');
+        if (correct) opt.classList.add('correct');
+        else {
+          opt.classList.add('incorrect');
+          document.querySelectorAll('#quizOptions .quiz-option')[q.correct].classList.add('correct');
+        }
+        let fb = document.getElementById('quizFeedback');
+        if (fb) {
+          fb.innerHTML = `<strong>${correct ? '✅ Correct!' : '❌ Not quite'}</strong><br>${q.exp}`;
+          fb.classList.add('show');
+        }
+        selected = true;
+        if (isLast) {
+          let submitBtn = document.getElementById('quizSubmitBtn');
+          if (submitBtn) submitBtn.disabled = false;
+        } else {
+          let nextBtn = document.getElementById('quizNextBtn');
+          if (nextBtn) nextBtn.disabled = false;
+        }
+      });
+    });
+    document.getElementById('quizNextBtn')?.addEventListener('click', () => {
+      if (selected) {
+        quizCurrentQuestion++;
+        renderModuleQuiz();
+      }
+    });
+    document.getElementById('quizSubmitBtn')?.addEventListener('click', () => {
+      if (selected) submitModuleQuiz();
+    });
+  }
+
+  function submitModuleQuiz() {
+    let track = appState.currentTrack;
+    let modIdx = currentModuleIndex;
+    if (track === null || modIdx === null) return;
+    // Store first-attempt answers for this module
+    pdsaState[track].moduleQuizAnswers[modIdx] = [...quizUserAnswers];
+    // Mark module as completed
+    appState.completedModules[track][modIdx] = true;
+    saveState();
+    // Show simple completion screen
+    currentScreen = 'moduleComplete';
+    render();
+  }
+
+  function renderModuleComplete() {
+    let track = appState.currentTrack;
+    let modIdx = currentModuleIndex;
+    let mod = learningContent[track][modIdx];
+    let score = 0;
+    let answers = pdsaState[track].moduleQuizAnswers[modIdx];
+    if (answers) {
+      mod.quiz.forEach((q, i) => { if (answers[i] === q.correct) score++; });
+    }
+    let percent = Math.round((score / mod.quiz.length) * 100);
+    appDiv.innerHTML = `
+      <div class="header"><h1>✅ Module Complete</h1></div>
+      <div class="result-container">
+        <p><strong>${mod.title}</strong> completed!</p>
+        <p>Your score: ${percent}%</p>
+        <div class="quiz-navigation"><button class="btn btn-primary" id="continueToTrackBtn">Continue to Modules →</button></div>
+      </div>
+    `;
+    document.getElementById('continueToTrackBtn')?.addEventListener('click', () => {
+      currentScreen = 'track';
+      render();
+    });
+  }
+
+  // ----- FINAL REPORT (generated after all modules done) -----
+  function generateFinalReport() {
+    let track = appState.currentTrack;
+    let pre = pdsaState[track].preTest;
+    let bank = buildQuestionBank(track);
+    // Build post answers from moduleQuizAnswers
+    let postAnswers = new Array(bank.length).fill(null);
+    for (let i = 0; i < bank.length; i++) {
+      let q = bank[i];
+      let modAnswers = pdsaState[track].moduleQuizAnswers[q.moduleIndex];
+      if (modAnswers && modAnswers.length) {
+        let moduleQuestions = learningContent[track][q.moduleIndex].quiz;
+        let idxInModule = moduleQuestions.findIndex(mq => mq.q === q.text);
+        if (idxInModule !== -1 && modAnswers[idxInModule] !== undefined) {
+          postAnswers[i] = modAnswers[idxInModule];
+        }
+      }
+    }
+    let preCorrect = 0, postCorrect = 0;
+    let details = [];
+    bank.forEach((q, i) => {
+      let preAns = pre.answersByQid[q.qid]?.firstAttempt;
+      let postAns = postAnswers[i];
+      let preOk = (preAns !== null && preAns === q.correct);
+      let postOk = (postAns !== null && postAns === q.correct);
+      if (preOk) preCorrect++;
+      if (postOk) postCorrect++;
+      details.push({
+        question: q.text,
+        correctAnswer: q.options[q.correct],
+        explanation: q.explanation,
+        preAnswer: preAns !== null ? q.options[preAns] : '—',
+        preCorrect: preOk,
+        postAnswer: postAns !== null ? q.options[postAns] : '—',
+        postCorrect: postOk
+      });
+    });
+    let prePercent = Math.round((preCorrect / bank.length) * 100);
+    let postPercent = Math.round((postCorrect / bank.length) * 100);
+    let gain = postPercent - prePercent;
+    finalReportData = {
+      trackName: track === 'hiv' ? 'HIV' : 'Syphilis',
+      userName: pdsaState[track].userName || 'Learner',
+      date: new Date().toLocaleDateString(),
+      prePercent, postPercent, gain,
+      details
+    };
+  }
+
+  function renderFinalReport() {
+    if (!finalReportData) { currentScreen = 'track'; render(); return; }
+    let r = finalReportData;
+    let rows = '';
+    let improved = 0, missed = 0;
+    r.details.forEach(d => {
+      rows += `<tr><td>${d.question}</td><td>${d.correctAnswer}</td><td>${d.preAnswer} (${d.preCorrect ? '✓' : '✗'})</td><td>${d.postAnswer} (${d.postCorrect ? '✓' : '✗'})</td><td>${d.explanation}</td></tr>`;
+      if (!d.preCorrect && d.postCorrect) improved++;
+      if (!d.postCorrect) missed++;
+    });
+    appDiv.innerHTML = `
+      <div class="header"><h1>📊 Final Report: ${r.trackName}</h1><button class="btn btn-back" id="backHomeReport">← Home</button></div>
+      <div class="report-container" id="reportContent">
+        <h2>Learning Outcome Summary</h2>
+        <p><strong>Learner:</strong> ${r.userName}</p>
+        <p><strong>Track:</strong> ${r.trackName}</p>
+        <p><strong>Date:</strong> ${r.date}</p>
+        <p><strong>Pre-test total score:</strong> ${r.prePercent}%</p>
+        <p><strong>Post-learning total score:</strong> ${r.postPercent}%</p>
+        <p><strong>Improvement:</strong> ${r.gain >= 0 ? '+' : ''}${r.gain} points</p>
+        <h3>📋 Detailed Question Comparison</h3>
+        <table class="comparison-table"><thead><tr><th>Question</th><th>Correct Answer</th><th>Pre-test</th><th>Post-learning</th><th>Explanation</th></tr></thead><tbody>${rows}</tbody></table>
+        <h3>🔍 Analysis</h3>
+        <p>✅ <strong>Areas improved:</strong> ${improved} question(s) where you learned the correct answer.</p>
+        <p>❌ <strong>Questions still missed:</strong> ${missed} question(s) – review the explanations above.</p>
+        <p>📚 <strong>Key teaching points:</strong> Focus on the topics where your post-learning answer was incorrect.</p>
+        <div class="footer">Concept by: Lucea Health Centre HIV/STI/TB Treatment Team | App developed by: Glenroy Griffiths, QI Champion 📞 876-502-9756</div>
+      </div>
+      <div class="report-actions">
+        <button class="btn btn-primary" id="downloadReportPDF">📄 Download Report PDF</button>
+        <button class="btn btn-secondary" id="backToTrackBtn">Back to Track</button>
+      </div>
+    `;
+    document.getElementById('backHomeReport')?.addEventListener('click', () => { currentScreen = 'home'; render(); });
+    document.getElementById('backToTrackBtn')?.addEventListener('click', () => { currentScreen = 'track'; render(); });
+    document.getElementById('downloadReportPDF')?.addEventListener('click', () => downloadPDF('reportContent', `${r.trackName}_Final_Report.pdf`));
+  }
+
+  // ----- CERTIFICATE (only when both tracks fully completed) -----
+  function renderCertificate() {
+    let allComplete = true;
+    for (let i=0;i<4;i++) if (!appState.completedModules.hiv[i]) allComplete = false;
+    for (let i=0;i<4;i++) if (!appState.completedModules.syphilis[i]) allComplete = false;
+    if (!allComplete) {
+      appDiv.innerHTML = `
+        <div class="header"><h1>Certificate Locked</h1><button class="btn btn-back" id="backHomeCert">Home</button></div>
+        <div class="quiz-container"><p>Finish all 8 modules (HIV 1‑4 and Syphilis 1‑4) to unlock your certificate.</p></div>
+      `;
+      document.getElementById('backHomeCert')?.addEventListener('click', () => { currentScreen = 'home'; render(); });
+      return;
+    }
+    appDiv.innerHTML = `
+      <div class="header"><h1>Certificate of Completion</h1><button class="btn btn-back" id="backHomeCert">Home</button></div>
+      <div class="certificate-container" id="certificateContent">
+        <div class="certificate-preview">
+          <h2>🏆 Certificate</h2>
+          <p>This certifies that</p>
+          <h3>${appState.userName || '________'}</h3>
+          <p>has successfully completed the HIV and Syphilis 101 learning program.</p>
+          <p>Concept by: Lucea Health Centre HIV/STI/TB Treatment Team<br>App developed by: Glenroy Griffiths, QI Champion 📞 876-502-9756</p>
+          <p>Date: ${new Date().toLocaleDateString()}</p>
+        </div>
+      </div>
+      <div class="report-actions"><button class="btn btn-primary" id="downloadCertPDF">📄 Download Certificate PDF</button></div>
+    `;
+    document.getElementById('backHomeCert')?.addEventListener('click', () => { currentScreen = 'home'; render(); });
+    document.getElementById('downloadCertPDF')?.addEventListener('click', () => downloadPDF('certificateContent', 'Certificate.pdf'));
+  }
+
+  // ----- PDF GENERATION (html2canvas + jsPDF) -----
+  async function downloadPDF(elementId, filename) {
+    const element = document.getElementById(elementId);
+    if (!element) return;
+    try {
+      const canvas = await html2canvas(element, { scale: 2, logging: false, useCORS: true });
+      const imgData = canvas.toDataURL('image/png');
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+      const imgWidth = 210;
+      const pageHeight = 297;
+      const imgHeight = (canvas.height * imgWidth) / canvas.width;
+      let position = 0;
+      pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+      if (imgHeight > pageHeight) {
+        let remaining = imgHeight - pageHeight;
+        while (remaining > 0) {
+          position -= pageHeight;
+          pdf.addPage();
+          pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+          remaining -= pageHeight;
+        }
+      }
+      pdf.save(filename);
+    } catch (err) {
+      console.error(err);
+      alert('Could not generate PDF. Please try again.');
+    }
+  }
+
+  // Initialize
+  loadState();
+  render();
+</script>
+</body>
+</html>
